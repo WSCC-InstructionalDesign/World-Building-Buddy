@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>World-Building Guide Bot - Creative Writing Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+            line-height: 1.5;
+            font-size: 16px;
+        }
+
+        /* Skip to content link for keyboard navigation */
+        .skip-link {
+            position: absolute;
+            top: -40px;
+            left: 6px;
+            background: #000;
+            color: #fff;
+            padding: 8px;
+            text-decoration: none;
+            z-index: 1000;
+            border-radius: 4px;
+        }
+
+        .skip-link:focus {
+            top: 6px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.95;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+
+        .chat-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+            max-height: 70vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            max-height: 400px;
+        }
+
+        .message {
+            margin-bottom: 20px;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .bot-message {
+            background: linear-gradient(135deg, #4a6cf7 0%, #6c5ce7 100%);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 20px 20px 20px 5px;
+            max-width: 80%;
+        }
+
+        .user-message {
+            background: #e8f4fd;
+            color: #1a1a1a;
+            padding: 15px 20px;
+            border-radius: 20px 20px 5px 20px;
+            max-width: 80%;
+            margin-left: auto;
+            border: 2px solid #74b9ff;
+        }
+
+        .input-area {
+            padding: 20px;
+            background: #f8f9fa;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        #userInput {
+            flex: 1;
+            padding: 15px 20px;
+            border: 2px solid #667eea;
+            border-radius: 25px;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        #userInput:focus {
+            border-color: #4834d4;
+            box-shadow: 0 0 0 3px rgba(116, 75, 162, 0.3);
+        }
+
+        .send-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.3s;
+            min-width: 80px;
+        }
+
+        .send-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .send-btn:focus {
+            outline: 3px solid #fdcb6e;
+            outline-offset: 2px;
+        }
+
+        .send-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .quick-prompts {
+            margin-bottom: 20px;
+        }
+
+        .quick-prompts h2 {
+            color: white;
+            margin-bottom: 15px;
+            text-align: center;
+            font-size: 1.5rem;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+
+        .prompt-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .prompt-btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 2px solid rgba(255,255,255,0.4);
+            padding: 12px 18px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            backdrop-filter: blur(10px);
+            font-size: 14px;
+            font-weight: 500;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+
+        .prompt-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .prompt-btn:focus {
+            outline: 3px solid #fdcb6e;
+            outline-offset: 2px;
+        }
+
+        .typing-indicator {
+            display: none;
+            background: linear-gradient(135deg, #4a6cf7 0%, #6c5ce7 100%);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 20px 20px 20px 5px;
+            max-width: 80%;
+        }
+
+        .typing-indicator[aria-hidden="false"] {
+            display: block;
+        }
+
+        .typing-dots {
+            display: inline-flex;
+            gap: 4px;
+            margin-left: 10px;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: white;
+            border-radius: 50%;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+
+        .typing-dot:nth-child(1) { animation-delay: 0s; }
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typing {
+            0%, 80%, 100% { opacity: 0.3; }
+            40% { opacity: 1; }
+        }
+
+        .welcome-message {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .welcome-message h3 {
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .welcome-message p {
+            margin-bottom: 15px;
+        }
+
+        .world-elements {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .element-card {
+            background: rgba(255,255,255,0.15);
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid rgba(255,255,255,0.25);
+        }
+
+        .element-card h4 {
+            margin-bottom: 10px;
+            color: #fff;
+            font-size: 1.1rem;
+        }
+
+        .element-card ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .element-card li {
+            color: rgba(255,255,255,0.95);
+            margin-bottom: 5px;
+            font-size: 0.9em;
+            position: relative;
+            padding-left: 15px;
+        }
+
+        .element-card li:before {
+            content: "•";
+            position: absolute;
+            left: 0;
+            color: rgba(255,255,255,0.8);
+        }
+
+        /* High contrast mode support */
+        @media (prefers-contrast: high) {
+            .bot-message {
+                background: #000080;
+                border: 2px solid #ffffff;
+            }
+            
+            .user-message {
+                background: #ffffff;
+                color: #000000;
+                border: 2px solid #000080;
+            }
+            
+            .prompt-btn {
+                background: rgba(0,0,0,0.8);
+                border: 2px solid #ffffff;
+            }
+        }
+
+        /* Reduced motion support */
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+            
+            .message {
+                animation: none;
+            }
+        }
+
+        /* Focus indicators for all interactive elements */
+        button:focus,
+        input:focus {
+            outline: 3px solid #fdcb6e;
+            outline-offset: 2px;
+        }
+
+        /* Screen reader only content */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .header p {
+                font-size: 1rem;
+            }
+            
+            .world-elements {
+                grid-template-columns: 1fr;
+            }
+            
+            .input-row {
+                flex-direction: column;
+            }
+            
+            .send-btn {
+                width: 100%;
+            }
+        }
+
+        /* Color contrast improvements */
+        .bot-message, .welcome-message {
+            background: linear-gradient(135deg, #4a6cf7 0%, #6c5ce7 100%);
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+
+        .user-message {
+            background: #e8f4fd;
+            color: #1a1a1a;
+            border: 2px solid #0984e3;
+        }
+    </style>
+</head>
+<body>
+    <!-- Skip to content link for keyboard users -->
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    
+    <div class="container">
+        <header class="header">
+            <h1>🌍 World-Building Guide Bot</h1>
+            <p>Your creative companion for building immersive fictional worlds</p>
+        </header>
+
+        <main id="main-content">
+            <section class="quick-prompts" aria-labelledby="quick-prompts-heading">
+                <h2 id="quick-prompts-heading">Professional World-Building Methods</h2>
+                <div class="prompt-buttons" role="group" aria-labelledby="quick-prompts-heading">
+                    <button class="prompt-btn" onclick="sendQuickPrompt('Help me start building a fantasy world')" aria-describedby="fantasy-desc">
+                        🏰 Fantasy World
+                        <span id="fantasy-desc" class="sr-only">Get help starting a fantasy world with magic and medieval elements</span>
+                    </button>
+                    <button class="prompt-btn" onclick="sendQuickPrompt('I need help with my sci-fi setting')" aria-describedby="scifi-desc">
+                        🚀 Sci-Fi Setting
+                        <span id="scifi-desc" class="sr-only">Get assistance with science fiction world building and futuristic elements</span>
+                    </button>
+                    <button class="prompt-btn" onclick="sendQuickPrompt('How do I create interesting cultures?')" aria-describedby="culture-desc">
+                        👥 Cultures
+                        <span id="culture-desc" class="sr-only">Learn how to develop believable cultures and societies</span>
+                    </button>
+                    <button class="prompt-btn" onclick="sendQuickPrompt('Help me design my magic system')" aria-describedby="magic-desc">
+                        ✨ Magic Systems
+                        <span id="magic-desc" class="sr-only">Create consistent and interesting magic systems for your world</span>
+                    </button>
+                    <button class="prompt-btn" onclick="sendQuickPrompt('I want to create believable geography')" aria-describedby="geo-desc">
+                        🗺️ Geography
+                        <span id="geo-desc" class="sr-only">Design realistic geography, climates, and physical features</span>
+                    </button>
+                    <button class="prompt-btn" onclick="sendQuickPrompt('How do I develop political systems?')" aria-describedby="politics-desc">
+                        ⚖️ Politics
+                        <span id="politics-desc" class="sr-only">Build governmental and political systems for your world</span>
+                    </button>
+                </div>
+            </section>
+
+            <section class="chat-container" aria-label="World-building conversation">
+                <div class="messages" 
+                     id="messages" 
+                     role="log" 
+                     aria-live="polite" 
+                     aria-label="Conversation history"
+                     tabindex="0"
+                     aria-describedby="messages-desc">
+                    <span id="messages-desc" class="sr-only">Chat conversation between you and the world-building bot. New messages will be announced automatically.</span>
+                    
+                    <div class="message">
+                        <div class="bot-message welcome-message" role="article" aria-labelledby="welcome-heading">
+                            <h3 id="welcome-heading">Welcome, Creative Writer! 🎨</h3>
+                            <p>I'm here to teach you the professional methods and best practices that successful authors use to build rich, immersive worlds. Rather than giving you ideas, I'll guide you through the proven techniques that make worlds feel real and compelling.</p>
+                            
+                            <div class="world-elements">
+                                <div class="element-card">
+                                    <h4>📚 Professional Methods</h4>
+                                    <ul role="list">
+                                        <li>Sanderson's Laws of Magic</li>
+                                        <li>Anthropological approaches</li>
+                                        <li>Geographic logic systems</li>
+                                    </ul>
+                                </div>
+                                <div class="element-card">
+                                    <h4>🔧 Industry Techniques</h4>
+                                    <ul role="list">
+                                        <li>Iceberg method</li>
+                                        <li>Cultural pressure mapping</li>
+                                        <li>Systematic world-building</li>
+                                    </ul>
+                                </div>
+                                <div class="element-card">
+                                    <h4>⚡ Story Integration</h4>
+                                    <ul role="list">
+                                        <li>Conflict-driven design</li>
+                                        <li>Character-revealing details</li>
+                                        <li>Thematic consistency</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            
+                            <p><strong>Let's learn professional techniques!</strong> Ask about specific world-building methods, or use the prompts above to explore industry-standard approaches.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="typing-indicator" 
+                         id="typingIndicator" 
+                         aria-hidden="true" 
+                         aria-live="polite"
+                         role="status">
+                        <span>Bot is thinking</span>
+                        <div class="typing-dots" aria-hidden="true">
+                            <div class="typing-dot"></div>
+                            <div class="typing-dot"></div>
+                            <div class="typing-dot"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="input-area">
+                    <form onsubmit="sendMessage(event)" aria-label="Send message to bot">
+                        <div class="input-row">
+                            <label for="userInput" class="sr-only">Your message to the world-building bot</label>
+                            <input type="text" 
+                                   id="userInput" 
+                                   placeholder="Ask about world-building techniques and professional methods..." 
+                                   maxlength="500"
+                                   aria-describedby="input-help"
+                                   autocomplete="off">
+                            <span id="input-help" class="sr-only">Type your world-building question or idea. Maximum 500 characters.</span>
+                            <button type="submit" 
+                                    class="send-btn" 
+                                    id="sendButton"
+                                    aria-describedby="send-help">
+                                <span class="sr-only">Send message</span>
+                                Send
+                            </button>
+                            <span id="send-help" class="sr-only">Send your message to the world-building bot</span>
+                        </div>
+                    </form>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        // Professional world-building methodology bot
+        const worldBuildingBot = {
+            responses: {
+                fantasy: [
+                    "Fantasy world-building follows key principles professional writers use. Start with Sanderson's First Law: establish clear rules for your magic system. What constraints will you place on magical abilities? Professional writers know limitations create better conflicts than unlimited power.",
+                    "Successful fantasy authors like Tolkien and Martin use the 'iceberg method' - they create 10 times more history and culture than appears in their stories. What historical event shaped your world that readers might never directly learn about?",
+                    "Professional fantasy writers use what's called 'cultural logic' - every tradition must serve a purpose. What environmental or historical pressure created the customs you're imagining? How does each cultural element help that society survive or thrive?"
+                ],
+                scifi: [
+                    "Science fiction writers follow the 'one big lie' principle - change one scientific thing, then extrapolate all consequences logically. What's your single scientific change? Now trace how it affects family structures, economics, and daily routines.",
+                    "Professional sci-fi authors use 'future anthropology' - they consider how technology changes human behavior across generations. If your technology has existed for 50+ years, how has society adapted? What new social problems emerged?",
+                    "Hard sci-fi writers research real science, then push it one logical step further. What current scientific research interests you? How might a breakthrough in that field reshape civilization in unexpected ways?"
+                ],
+                cultures: [
+                    "Anthropologists and successful writers use the 'cultural web' method - religion, economics, environment, and history all interconnect. Pick one aspect of your culture, then trace how it influences the other three areas.",
+                    "Professional authors create cultures using the 'pressure and response' technique. What major challenges has your society faced - climate, war, scarcity? How did they adapt? These adaptations become their defining characteristics.",
+                    "Experienced writers avoid 'Planet of Hats' syndrome - where all people in a group act identically. What internal conflicts exist within your culture? What do the progressives and traditionalists argue about?"
+                ],
+                magic: [
+                    "Brandon Sanderson's Laws of Magic Systems are used industry-wide. First Law: your ability to solve problems with magic is proportional to how well readers understand it. How clearly can you explain your magic's rules?",
+                    "Professional fantasy writers balance magic using the 'conservation principle' - magic should cost something meaningful. What does casting magic cost your characters? Time? Health? Rare materials? Social standing?",
+                    "Experienced authors ensure magic serves theme. Ursula K. Le Guin's magic reflects balance and responsibility. What human truths does your magic system illuminate? How does it reinforce your story's deeper meaning?"
+                ],
+                geography: [
+                    "Professional world-builders use the 'rivers first' approach - water sources determine where cities develop. Where are your major rivers and harbors? How do they shape trade routes and cultural exchange?",
+                    "Successful authors employ 'climate logic' - latitude, altitude, and ocean currents determine weather patterns. How does your world's climate affect agriculture, architecture, and social structures?",
+                    "Experienced writers use geography to create natural story conflicts. How does terrain create barriers between peoples? Where do trade routes cross dangerous territories? What resources are scarce and worth fighting over?"
+                ],
+                politics: [
+                    "Political scientists and writers study power distribution. Is power centralized or distributed? How is leadership chosen? How do your political structures reflect the values and challenges of your world?",
+                    "Professional authors examine what drives conflict. Is it resource scarcity, ideological differences, or historical grievances? What compromises keep peace, and what events might shatter those agreements?",
+                    "Successful world-builders consider enforcement mechanisms. How are laws maintained? What happens to rule-breakers? How do different social classes interact with authority? What checks exist on power?"
+                ],
+                method_general: [
+                    "Professional world-builders use the 'concentric circles' method - start with your story's immediate needs, then expand outward. What specific locations and cultures does your plot require? Build those first.",
+                    "Experienced writers employ 'selective depth' - they develop some areas richly while leaving others sketchy until needed. Which aspects of your world directly impact your characters' journeys?",
+                    "Successful authors use the 'notebook method' - they keep running lists of names, cultural details, and historical events. How are you tracking the details you create so you stay consistent?",
+                    "Professional writers follow the 'show through character' principle - world details emerge through character interactions, not exposition dumps. How will your characters naturally reveal your world's nature?",
+                    "Industry veterans use 'contradiction as opportunity' - apparent inconsistencies often reveal deeper truths about societies. What seeming contradictions in your world might actually make psychological sense?"
+                ],
+                process_questions: [
+                    "Experienced writers ask: 'How does this serve my story?' Every world-building choice should either create conflict, reveal character, or advance plot. Which story elements does this aspect of your world support?",
+                    "Professional authors consider: 'What would a native notice?' Insiders see their world differently than outsiders. What details would feel normal to your characters but surprising to readers?",
+                    "Successful world-builders probe deeper: 'What questions does this raise?' Every answer should suggest new questions. What new mysteries or conflicts does this element of your world create?",
+                    "Industry professionals think systematically: 'How do the pieces connect?' Your economic system affects your politics, which influences your culture, which shapes your geography. What connections are you seeing?",
+                    "Experienced writers always ask: 'What would happen if...?' They stress-test their worlds by imagining scenarios. How would your world handle a natural disaster, technological breakthrough, or social revolution?"
+                ],
+                techniques: [
+                    "Try the 'day in the life' exercise professional writers use: walk through an ordinary day for someone in your world. What do they eat, wear, worry about? These details reveal your world's reality.",
+                    "Use the 'conflict mapping' technique: list three types of conflicts your world naturally creates - person vs. nature, person vs. society, person vs. person. How does your world generate compelling struggles?",
+                    "Apply the 'stranger's eye' method: imagine a visitor from our world arriving in yours. What would confuse them? What would they find beautiful or terrifying? Their perspective reveals your world's uniqueness.",
+                    "Professional writers use 'historical thinking': if your world has existed for centuries, what major events shaped it? What ruins, traditions, and social tensions remain from past conflicts?",
+                    "Try the 'what they never say' exercise: identify something everyone in your world knows but never discusses directly. These unspoken assumptions often drive the most powerful story conflicts."
+                ]
+            },
+
+            getResponse(userInput) {
+                const input = userInput.toLowerCase();
+                
+                // Always prioritize teaching professional methods
+                if (input.includes('how') || input.includes('method') || input.includes('technique') || input.includes('approach')) {
+                    return this.getRandomResponse('techniques');
+                } else if (input.includes('process') || input.includes('start') || input.includes('begin') || input.includes('step')) {
+                    return this.getRandomResponse('process_questions');
+                }
+                
+                // Topic-specific professional guidance
+                else if (input.includes('fantasy') || input.includes('medieval') || input.includes('dragon') || input.includes('knight')) {
+                    return this.getRandomResponse('fantasy');
+                } else if (input.includes('sci-fi') || input.includes('science fiction') || input.includes('space') || input.includes('future') || input.includes('robot') || input.includes('alien')) {
+                    return this.getRandomResponse('scifi');
+                } else if (input.includes('culture') || input.includes('society') || input.includes('people') || input.includes('custom') || input.includes('tradition')) {
+                    return this.getRandomResponse('cultures');
+                } else if (input.includes('magic') || input.includes('spell') || input.includes('wizard') || input.includes('enchant')) {
+                    return this.getRandomResponse('magic');
+                } else if (input.includes('geography') || input.includes('map') || input.includes('mountain') || input.includes('river') || input.includes('climate') || input.includes('landscape')) {
+                    return this.getRandomResponse('geography');
+                } else if (input.includes('politic') || input.includes('government') || input.includes('king') || input.includes('ruler') || input.includes('law') || input.includes('power')) {
+                    return this.getRandomResponse('politics');
+                }
+                
+                // For longer responses, provide process guidance
+                else if (input.length > 50) {
+                    return this.getRandomResponse('process_questions');
+                } 
+                // Default to methodological guidance
+                else {
+                    return this.getRandomResponse('method_general');
+                }
+            },
+
+            getRandomResponse(category) {
+                const responses = this.responses[category];
+                return responses[Math.floor(Math.random() * responses.length)];
+            }
+        };
+
+        function sendQuickPrompt(prompt) {
+            const input = document.getElementById('userInput');
+            input.value = prompt;
+            input.focus();
+            sendMessage();
+        }
+
+        function sendMessage(event) {
+            if (event) {
+                event.preventDefault();
+            }
+            
+            const input = document.getElementById('userInput');
+            const sendButton = document.getElementById('sendButton');
+            const message = input.value.trim();
+            
+            if (!message) {
+                input.focus();
+                return;
+            }
+            
+            // Disable send button during processing
+            sendButton.disabled = true;
+            
+            // Add user message
+            addMessage(message, 'user');
+            input.value = '';
+            
+            // Show typing indicator
+            showTypingIndicator();
+            
+            // Generate bot response after a delay
+            setTimeout(() => {
+                hideTypingIndicator();
+                const response = worldBuildingBot.getResponse(message);
+                addMessage(response, 'bot');
+                
+                // Re-enable send button and focus input
+                sendButton.disabled = false;
+                input.focus();
+            }, 1000 + Math.random() * 1000);
+        }
+
+        function addMessage(text, sender) {
+            const messagesContainer = document.getElementById('messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message';
+            messageDiv.setAttribute('role', 'article');
+            
+            const messageContent = document.createElement('div');
+            messageContent.className = sender === 'user' ? 'user-message' : 'bot-message';
+            messageContent.textContent = text;
+            
+            // Add aria-label for screen readers
+            const timestamp = new Date().toLocaleTimeString();
+            messageContent.setAttribute('aria-label', 
+                `${sender === 'user' ? 'Your message' : 'Bot response'} at ${timestamp}: ${text}`);
+            
+            messageDiv.appendChild(messageContent);
+            messagesContainer.insertBefore(messageDiv, document.getElementById('typingIndicator'));
+            
+            // Scroll to bottom with smooth behavior if user prefers motion
+            const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            messagesContainer.scrollTo({
+                top: messagesContainer.scrollHeight,
+                behavior: prefersReducedMotion ? 'auto' : 'smooth'
+            });
+            
+            // Announce new messages to screen readers
+            if (sender === 'bot') {
+                announceToScreenReader(`Bot responded: ${text}`);
+            }
+        }
+
+        function showTypingIndicator() {
+            const indicator = document.getElementById('typingIndicator');
+            indicator.setAttribute('aria-hidden', 'false');
+            indicator.style.display = 'block';
+            
+            const messagesContainer = document.getElementById('messages');
+            const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            messagesContainer.scrollTo({
+                top: messagesContainer.scrollHeight,
+                behavior: prefersReducedMotion ? 'auto' : 'smooth'
+            });
+            
+            announceToScreenReader('Bot is typing a response');
+        }
+
+        function hideTypingIndicator() {
+            const indicator = document.getElementById('typingIndicator');
+            indicator.setAttribute('aria-hidden', 'true');
+            indicator.style.display = 'none';
+        }
+
+        function announceToScreenReader(message) {
+            const announcement = document.createElement('div');
+            announcement.setAttribute('aria-live', 'polite');
+            announcement.setAttribute('aria-atomic', 'true');
+            announcement.className = 'sr-only';
+            announcement.textContent = message;
+            
+            document.body.appendChild(announcement);
+            
+            // Remove after announcement
+            setTimeout(() => {
+                document.body.removeChild(announcement);
+            }, 1000);
+        }
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', function() {
+            const input = document.getElementById('userInput');
+            
+            // Auto-focus on input for desktop users (but not mobile to avoid keyboard popup)
+            if (window.innerWidth > 768) {
+                input.focus();
+            }
+            
+            // Character counter for accessibility
+            input.addEventListener('input', function() {
+                const remaining = 500 - this.value.length;
+                const existingCounter = document.getElementById('char-counter');
+                
+                if (existingCounter) {
+                    existingCounter.remove();
+                }
+                
+                if (remaining < 100) {
+                    const counter = document.createElement('span');
+                    counter.id = 'char-counter';
+                    counter.className = 'sr-only';
+                    counter.setAttribute('aria-live', 'polite');
+                    counter.textContent = `${remaining} characters remaining`;
+                    this.parentNode.appendChild(counter);
+                }
+            });
+            
+            // Keyboard navigation for messages
+            const messages = document.getElementById('messages');
+            messages.addEventListener('keydown', function(e) {
+                if (e.key === 'Home') {
+                    this.scrollTop = 0;
+                    e.preventDefault();
+                } else if (e.key === 'End') {
+                    this.scrollTop = this.scrollHeight;
+                    e.preventDefault();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
